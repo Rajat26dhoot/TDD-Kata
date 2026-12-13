@@ -14,6 +14,8 @@
 | --- | --- |
 | Backend TypeScript build | Passed |
 | Frontend TypeScript and Vite build | Passed |
+| Dark-mode screenshot: desktop | Captured |
+| Dark-mode screenshot: mobile | Captured |
 | Authentication integration tests | Passed |
 | Event integration tests | Passed |
 | Booking integration tests | Passed |
@@ -28,6 +30,6 @@ Command: `npm test`
 - Test suites: 4 passed, 4 total
 - Tests: 20 passed, 20 total
 - Snapshots: 0
-- Duration: 39.893 seconds
+- Duration: 27.735 seconds
 
-The suite uses an isolated PostgreSQL database on port 5433 and covers registration and login, protected routes, admin authorization, event validation and CRUD, search filters, booking validation, price snapshots, cancellation, seat restoration, and concurrent final-seat booking attempts.
+The suite uses an isolated PostgreSQL database on port 6002 and covers registration and login, protected routes, admin authorization, event validation and CRUD, search filters, booking validation, price snapshots, cancellation, seat restoration, and concurrent final-seat booking attempts.

@@ -5,9 +5,11 @@ export type EventItem = {
   dateTime: string; ticketPrice: string; seatsAvailable: number;
 };
 export type Booking = {
-  id: string; eventId: string; tickets: number; totalPrice: string; bookedAt: string;
-  status: 'CONFIRMED' | 'CANCELLED'; event: EventItem;
+  id: string; eventId: string | null; tickets: number; totalPrice: string; bookedAt: string;
+  status: 'CONFIRMED' | 'CANCELLED'; event: EventItem | null;
+  eventName: string | null; eventVenue: string | null; eventDateTime: string | null;
 };
+export type EventCancellationSummary = { eventName: string; bookingCount: number; refundTotal: string };
 export type Session = { token: string; user: { id: string; name: string; email: string; role: 'USER' | 'ADMIN' } };
 
 export async function api<T>(path: string, options: RequestInit = {}, token?: string): Promise<T> {

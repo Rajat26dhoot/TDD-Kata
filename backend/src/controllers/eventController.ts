@@ -18,9 +18,12 @@ export const createEventController = (service: EventService) => ({
     const input = updateEventSchema.parse(request.body);
     response.json({ success: true, data: await service.update(id, input) });
   }) as RequestHandler,
+  cancellationSummary: (async (request, response) => {
+    const { id } = eventIdParams.parse(request.params);
+    response.json({ success: true, data: await service.cancellationSummary(id) });
+  }) as RequestHandler,
   delete: (async (request, response) => {
     const { id } = eventIdParams.parse(request.params);
-    await service.delete(id);
-    response.status(204).send();
+    response.json({ success: true, data: await service.delete(id) });
   }) as RequestHandler
 });

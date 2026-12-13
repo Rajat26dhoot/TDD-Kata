@@ -11,7 +11,7 @@ export class BookingRepository {
   incrementSeats(id: string, seats: number) {
     return this.db.event.update({ where: { id }, data: { seatsAvailable: { increment: seats } } });
   }
-  createBooking(data: { userId: string; eventId: string; tickets: number; totalPrice: Prisma.Decimal }) {
+  createBooking(data: { userId: string; eventId: string; tickets: number; totalPrice: Prisma.Decimal; eventName: string; eventVenue: string; eventDateTime: Date }) {
     return this.db.booking.create({ data });
   }
   findBookingsForUser(userId: string) {

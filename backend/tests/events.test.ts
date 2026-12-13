@@ -30,7 +30,7 @@ describe('events API', () => {
     expect(updated.status).toBe(200);
     expect(updated.body.data.eventCode).toBe('EVT-002');
     const deleted = await request(app).delete(`/api/events/${created.body.data.id}`).set('Authorization', `Bearer ${auth.admin}`);
-    expect(deleted.status).toBe(204);
+    expect(deleted.status).toBe(200);
   });
 
   it('rejects invalid price, seats, and event dates', async () => {
@@ -63,14 +63,24 @@ describe('events API', () => {
     expect(missing.status).toBe(404);
   });
 
-  it('does not delete an event that still has booking records', async () => {
+  it('cancels bookings, preserves their history, and reports refunds when an admin deletes an event', async () => {
     const auth = await tokens();
     const event = await prisma.event.create({ data: payload('EVT-BOOKED') });
     const owner = await prisma.user.create({ data: { name: 'Ticket holder', email: 'holder@example.com', passwordHash: 'hash' } });
-    await prisma.booking.create({ data: { userId: owner.id, eventId: event.id, tickets: 1, totalPrice: '49.95' } });
+    const booking = await prisma.booking.create({ data: { userId: owner.id, eventId: event.id, tickets: 2, totalPrice: '99.90' } });
+    const summary = await request(app).get(`/api/events/${event.id}/cancellation-summary`).set('Authorization', `Bearer ${auth.admin}`);
     const response = await request(app).delete(`/api/events/${event.id}`).set('Authorization', `Bearer ${auth.admin}`);
-    expect(response.status).toBe(409);
-    expect(response.body.error.message).toContain('bookings');
+    const savedBooking = await prisma.booking.findUniqueOrThrow({ where: { id: booking.id } });
+    const history = await request(app).get('/api/bookings/me').set('Authorization', `Bearer ${signToken(owner)}`);
+
+    expect(summary.body.data).toEqual({ eventName: 'Night Garden', bookingCount: 1, refundTotal: '99.90' });
+    expect(response.status).toBe(200);
+    expect(response.body.data).toEqual({ eventName: 'Night Garden', bookingCount: 1, refundTotal: '99.90' });
+    expect(savedBooking.status).toBe('CANCELLED');
+    expect(savedBooking.eventId).toBeNull();
+    expect(savedBooking.eventName).toBe('Night Garden');
+    expect(history.body.data[0].event).toBeNull();
+    expect(history.body.data[0].eventName).toBe('Night Garden');
   });
 
   it('rejects an inverted price range and malformed JSON with a bad request response', async () => {

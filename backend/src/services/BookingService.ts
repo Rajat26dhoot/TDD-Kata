@@ -14,7 +14,10 @@ export class BookingService {
       const result = await repo.decrementSeats(eventId, tickets);
       if (result.count === 0) throw new BadRequestError('Not enough seats are available');
       const totalPrice = new Prisma.Decimal(event.ticketPrice).mul(tickets).toDecimalPlaces(2);
-      return repo.createBooking({ userId, eventId, tickets, totalPrice });
+      return repo.createBooking({
+        userId, eventId, tickets, totalPrice,
+        eventName: event.name, eventVenue: event.venue, eventDateTime: event.dateTime
+      });
     });
   }
 
@@ -33,6 +36,7 @@ export class BookingService {
       if (!booking) throw new NotFoundError('Booking not found');
       if (booking.userId !== userId) throw new ForbiddenError('Only the booking owner can cancel it');
       if (booking.status === 'CANCELLED') throw new BadRequestError('This booking has already been cancelled');
+      if (!booking.eventId) throw new NotFoundError('Event not found');
       const event = await repo.findEvent(booking.eventId);
       if (!event) throw new NotFoundError('Event not found');
       if (event.dateTime <= this.now()) throw new BadRequestError('Bookings cannot be cancelled after the event starts');

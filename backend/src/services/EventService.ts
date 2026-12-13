@@ -44,14 +44,22 @@ export class EventService {
   }
 
   async delete(id: string) {
-    try { return await this.events.delete(id); }
+    try {
+      const summary = await this.events.deleteAndCancelBookings(id);
+      if (!summary) throw new NotFoundError('Event not found');
+      return summary;
+    }
     catch (error) {
+      if (error instanceof NotFoundError) throw error;
       if (this.isNotFoundError(error)) throw new NotFoundError('Event not found');
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003') {
-        throw new ConflictError('An event with bookings cannot be deleted');
-      }
       throw error;
     }
+  }
+
+  async cancellationSummary(id: string) {
+    const summary = await this.events.cancellationSummary(id);
+    if (!summary) throw new NotFoundError('Event not found');
+    return summary;
   }
 
   private isUniqueError(error: unknown): boolean { return error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002'; }

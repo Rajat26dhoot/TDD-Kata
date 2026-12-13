@@ -15,6 +15,7 @@ eventsRouter.get('/search', asyncHandler(events.search));
 eventsRouter.get('/', asyncHandler(events.list));
 eventsRouter.post('/', requireAdmin, asyncHandler(events.create));
 eventsRouter.put('/:id', requireAdmin, asyncHandler(events.update));
+eventsRouter.get('/:id/cancellation-summary', requireAdmin, asyncHandler(events.cancellationSummary));
 eventsRouter.delete('/:id', requireAdmin, asyncHandler(events.delete));
 eventsRouter.post('/:id/book', asyncHandler(bookings.book));
 eventsRouter.post('/:id/add-seats', requireAdmin, asyncHandler(bookings.addSeats));
