@@ -1,0 +1,20 @@
+import { Router } from 'express';
+import { asyncHandler } from '../middleware/asyncHandler';
+import { authenticate, requireAdmin } from '../middleware/authenticate';
+import { createEventController } from '../controllers/eventController';
+import { createBookingController } from '../controllers/bookingController';
+import { EventService } from '../services/EventService';
+import { BookingService } from '../services/BookingService';
+import { prisma } from '../lib/prisma';
+
+export const eventsRouter = Router();
+const events = createEventController(new EventService(prisma));
+const bookings = createBookingController(new BookingService(prisma));
+eventsRouter.use(authenticate);
+eventsRouter.get('/search', asyncHandler(events.search));
+eventsRouter.get('/', asyncHandler(events.list));
+eventsRouter.post('/', requireAdmin, asyncHandler(events.create));
+eventsRouter.put('/:id', requireAdmin, asyncHandler(events.update));
+eventsRouter.delete('/:id', requireAdmin, asyncHandler(events.delete));
+eventsRouter.post('/:id/book', asyncHandler(bookings.book));
+eventsRouter.post('/:id/add-seats', requireAdmin, asyncHandler(bookings.addSeats));
